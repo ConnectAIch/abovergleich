@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-saison="spaet">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -100,7 +100,7 @@
       "name": "Wann kann ich die Krankenkasse wechseln?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Einmal pro Jahr zum 1. Januar. Die Kündigung muss bis spätestens 30. November bei der aktuellen Kasse eingehen. Die neuen Prämien werden Ende September vom BAG veröffentlicht."
+        "text": "In der Regel einmal pro Jahr zum 1. Januar. Die Kündigung muss bis spätestens 30. November bei der aktuellen Kasse eingehen. Die neuen Prämien werden Ende September vom BAG veröffentlicht. Im Standardmodell mit Franchise 300 geht es auch auf den 1. Juli, mit Kündigung bis 31. März. Vom Standardmodell auf Hausarzt, HMO oder Telmed umstellen kannst du bei deiner Kasse jederzeit."
       }
     },
     {
@@ -688,6 +688,28 @@
     .vertical-card { padding: 24px; }
   }
 </style>
+<!-- Saison: spaet = nach der Frist bis 31. März, zwischen = April bis September,
+     wechsel = 1. Oktober bis 30. November. Elemente mit data-nur="…" erscheinen
+     nur dann. Ohne Skript gilt der Wert im <html>-Tag. Lokal testen: ?saison=wechsel -->
+<script>(function () {
+  var m = new Date().getMonth(), s = m > 10 || m < 3 ? 'spaet' : m < 9 ? 'zwischen' : 'wechsel';
+  if (location.hostname === 'localhost') s = new URLSearchParams(location.search).get('saison') || s;
+  document.documentElement.dataset.saison = s;
+})();</script>
+<style>
+  html[data-saison="spaet"] [data-nur]:not([data-nur~="spaet"]),
+  html[data-saison="zwischen"] [data-nur]:not([data-nur~="zwischen"]),
+  html[data-saison="wechsel"] [data-nur]:not([data-nur~="wechsel"]) { display: none !important; }
+  .hero-sub.vor-box { margin-bottom: 24px; }
+  .saison { max-width: 700px; margin: 0 auto 32px; text-align: left; background: var(--surface); border: 1px solid var(--border2); border-left: 4px solid var(--accent); border-radius: 12px; padding: 20px 22px; font-size: 15px; line-height: 1.6; color: var(--text2); }
+  .saison-titel { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 18px; color: var(--text); margin-bottom: 8px; }
+  .saison ul { margin: 0 0 12px; padding-left: 20px; }
+  .saison li { margin-bottom: 8px; }
+  .saison p { margin: 0 0 12px; }
+  .saison a { color: var(--accent-dark); font-weight: 600; }
+  .saison-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .kk-saison { font-size: 14px; line-height: 1.6; color: var(--text2); background: var(--surface); border: 1px solid var(--border2); border-radius: 10px; padding: 12px 14px; margin: 0 0 16px; }
+</style>
 </head>
 <body>
 
@@ -735,8 +757,20 @@
   <div class="hero-content" style="max-width:880px;">
     <div class="hero-badge">Offizielle BAG-Prämien <span class="calc-year">2027</span> · alle Kassen</div>
     <h1>Krankenkassen-Vergleich <span class="calc-year">2027</span>:<br>zahlst du zu <em>viel?</em></h1>
-    <p class="hero-sub">Gleiche Leistung, tieferer Preis. Die Grundversicherung ist bei allen Kassen gesetzlich identisch. Vergleiche jetzt in 60 Sekunden.</p>
-    <p class="hero-kd">Schon entschieden? <a href="/krankenkasse-kuendigen/#vorlage">Kündigung in 2 Minuten erstellen &rarr;</a></p>
+    <p class="hero-sub vor-box">Gleiche Leistung, tieferer Preis. Die Grundversicherung ist bei allen Kassen gesetzlich identisch. Vergleiche jetzt in 60 Sekunden.</p>
+    <p class="hero-kd" data-nur="wechsel">Schon entschieden? <a href="/krankenkasse-kuendigen/#vorlage">Kündigung in 2 Minuten erstellen &rarr;</a></p>
+
+    <div class="saison" data-nur="spaet">
+      <div class="saison-titel">Frist verpasst? Das geht noch.</div>
+      <ul><li><strong>Modell wechseln, jederzeit:</strong> Bist du im Standardmodell, kannst du bei deiner Kasse sofort auf Hausarzt, HMO oder Telmed umstellen. Das spart meist rund 10%.</li><li><strong>Kasse wechseln auf den 1. Juli:</strong> Das geht nur im Standardmodell mit Franchise 300. Die Kündigung muss bis 31. März bei der Kasse sein.</li></ul>
+      <p>Beides zusammen geht nicht: Nach dem Modellwechsel kannst du die Kasse erst wieder auf Ende Jahr wechseln.</p>
+      <div class="saison-links"><a href="/krankenkasse-kuendigen/#kd-closed">Für den Herbst erinnern lassen &rarr;</a></div>
+    </div>
+    <div class="saison" data-nur="zwischen">
+      <div class="saison-titel">Die Kasse wechselst du wieder im Herbst.</div>
+      <p>Ende September kommen die neuen Prämien. Wir schicken dir dann deinen Vergleich. Vom Standardmodell auf Hausarzt, HMO oder Telmed umstellen kannst du bei deiner Kasse jederzeit.</p>
+      <div class="saison-links"><a href="/krankenkasse-kuendigen/#kd-closed">Für den Herbst erinnern lassen &rarr;</a><a href="https://handyabo.com/">Handy-Abo vergleichen</a><a href="https://handyabo.com/internet/">Internet vergleichen</a><a href="/hausratversicherung/">Hausrat prüfen</a></div>
+    </div>
 
     <div class="kk-calculator" id="kk-calc" style="text-align:left;">
       <div class="kk-upload" id="kk-upload" hidden>
@@ -790,6 +824,7 @@
           <div class="kk-result-title">Günstigste Grundversicherungen</div>
           <div class="kk-result-sub" id="kk-result-sub"></div>
         </div>
+        <div class="kk-saison" data-nur="spaet zwischen"><strong>Die Frist für dieses Jahr ist vorbei.</strong> Die Kasse wechseln kannst du wieder auf den 1. Januar. Vom Standardmodell in ein günstigeres Modell deiner Kasse wechselst du jederzeit.</div>
         <div class="kk-filters" id="kk-filters" style="display:none;">
           <button class="kk-filter-chip active" data-filter="alle">Alle</button>
           <button class="kk-filter-chip" data-filter="standard">Standard</button>
@@ -856,7 +891,7 @@
       </div>
     </div>
 
-    <div class="kd-quick">
+    <div class="kd-quick" data-nur="wechsel">
       <div class="kd-quick-text"><strong>Kündigungsschreiben in zwei Minuten.</strong> Alte Kasse wählen, wir setzen Adresse und Text ein. Du unterschreibst am Bildschirm und schickst es per Mail oder Post, je nachdem, was deine Kasse annimmt.</div>
       <form class="kd-quick-form" onsubmit="event.preventDefault();var v=document.getElementById('kd-quick-kasse').value;location.href='/krankenkasse-kuendigen/'+(v?'?kasse='+v:'')+'#vorlage';">
         <select id="kd-quick-kasse" aria-label="Deine bisherige Kasse"><option value="">Deine bisherige Kasse</option></select>
@@ -871,7 +906,7 @@
       </details>
       <details style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:0;">
         <summary style="padding:18px 22px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:15px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;">Wann kann ich die Krankenkasse wechseln?<span style="color:var(--muted);font-size:18px;">+</span></summary>
-        <div style="padding:0 22px 18px;font-size:14px;color:var(--muted);line-height:1.7;">Einmal pro Jahr zum 1. Januar. Die Kündigung muss bis spätestens 30. November bei deiner aktuellen Kasse eingehen. Die neuen Prämien werden jeweils Ende September vom BAG veröffentlicht. Dann lohnt sich der Vergleich.</div>
+        <div style="padding:0 22px 18px;font-size:14px;color:var(--muted);line-height:1.7;">In der Regel einmal pro Jahr zum 1. Januar. Die Kündigung muss bis spätestens 30. November bei deiner aktuellen Kasse eingehen. Die neuen Prämien werden jeweils Ende September vom BAG veröffentlicht. Dann lohnt sich der Vergleich. Im Standardmodell mit Franchise 300 geht es auch auf den 1. Juli, mit Kündigung bis 31. März. Vom Standardmodell auf Hausarzt, HMO oder Telmed umstellen kannst du bei deiner Kasse jederzeit.</div>
       </details>
       <details style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:0;">
         <summary style="padding:18px 22px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:15px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;">Was ist der Unterschied zwischen Standard, HMO und Hausarzt?<span style="color:var(--muted);font-size:18px;">+</span></summary>
@@ -1082,8 +1117,9 @@
 <!-- CTA -->
 <section class="cta-section">
   <div class="cta-inner">
-    <h2>Prüf deine Prämie vor der Frist</h2>
-    <p>Wechseln kannst du jedes Jahr per 1. Januar. Die Kündigung muss bis 30. November bei deiner Kasse eingetroffen sein.</p>
+    <h2><span data-nur="wechsel">Prüf deine Prämie vor der Frist</span><span data-nur="spaet zwischen">Vergleiche schon jetzt für den Herbst</span></h2>
+    <p data-nur="wechsel">Wechseln kannst du jedes Jahr per 1. Januar. Die Kündigung muss bis 30. November bei deiner Kasse eingetroffen sein.</p>
+    <p data-nur="spaet zwischen">Wechseln kannst du wieder auf den 1. Januar. Der Rechner zeigt dir, was du heute zu viel zahlst.</p>
     <a href="#kk-rechner" class="cta-btn">Zum Prämienrechner &rarr;</a>
   </div>
 </section>
@@ -1103,7 +1139,7 @@
 </footer>
 
 <script src="/js/combobox.js?v=f97997fe"></script>
-<script src="/js/rechner.js?v=26836212" data-rating="/rating-daten.json?v=acb2c0f9"></script>
+<script src="/js/rechner.js?v=fd575fb2" data-rating="/rating-daten.json?v=acb2c0f9"></script>
 <script>
 // i-Symbole: Hover am Rechner, Tippen auf dem Handy. Ein Klick darf nicht das
 // Feld dahinter öffnen (die Symbole sitzen in <label>), und der Text wird so

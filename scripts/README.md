@@ -69,6 +69,14 @@ Ab 2027 hat das BAG die Codes im CSV umgestellt (`PR_REG_0`, `AKA_03_ERW`,
 `FRA_01_E_0300`, Tariftypen `BASE/PRAXIS/FLEX/TEL_DIG/PHARM`). Das Mapping
 auf unser Format steht im Kopf von `import_premiums.py`.
 
+### 5. Saison der Startseite
+
+Die Startseite schaltet nach Datum um (`data-saison` im `<html>`, Skript im
+Kopf der drei Startseiten): `spaet` 1. Dezember bis 31. März, `zwischen` April
+bis September, `wechsel` 1. Oktober bis 30. November. Darum müssen die neuen
+Prämien und `DEADLINE_ISO` bis 1. Oktober drin sein, sonst führt der Rechner auf
+eine Kündigungsseite mit alter Frist. Lokal testen: `localhost/?saison=wechsel`.
+
 ## Datenquellen
 
 - **opendata.swiss**: https://opendata.swiss/en/dataset/health-insurance-premiums

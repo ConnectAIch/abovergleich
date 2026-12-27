@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-saison="spaet">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -100,7 +100,7 @@
       "name": "Quand puis-je changer de caisse-maladie?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Une fois par an, pour le 1er janvier. La résiliation doit parvenir à la caisse actuelle au plus tard le 30 novembre. Les nouvelles primes sont publiées par l’OFSP fin septembre."
+        "text": "En général une fois par an, pour le 1er janvier. La résiliation doit parvenir à la caisse actuelle au plus tard le 30 novembre. Les nouvelles primes sont publiées par l’OFSP fin septembre. Dans le modèle standard avec franchise 300, c’est aussi possible au 1er juillet, avec résiliation d’ici au 31 mars. Passer du modèle standard au médecin de famille, au HMO ou au Telmed est possible à tout moment auprès de votre caisse."
       }
     },
     {
@@ -688,6 +688,28 @@
     .vertical-card { padding: 24px; }
   }
 </style>
+<!-- Saison: spaet = nach der Frist bis 31. März, zwischen = April bis September,
+     wechsel = 1. Oktober bis 30. November. Elemente mit data-nur="…" erscheinen
+     nur dann. Ohne Skript gilt der Wert im <html>-Tag. Lokal testen: ?saison=wechsel -->
+<script>(function () {
+  var m = new Date().getMonth(), s = m > 10 || m < 3 ? 'spaet' : m < 9 ? 'zwischen' : 'wechsel';
+  if (location.hostname === 'localhost') s = new URLSearchParams(location.search).get('saison') || s;
+  document.documentElement.dataset.saison = s;
+})();</script>
+<style>
+  html[data-saison="spaet"] [data-nur]:not([data-nur~="spaet"]),
+  html[data-saison="zwischen"] [data-nur]:not([data-nur~="zwischen"]),
+  html[data-saison="wechsel"] [data-nur]:not([data-nur~="wechsel"]) { display: none !important; }
+  .hero-sub.vor-box { margin-bottom: 24px; }
+  .saison { max-width: 700px; margin: 0 auto 32px; text-align: left; background: var(--surface); border: 1px solid var(--border2); border-left: 4px solid var(--accent); border-radius: 12px; padding: 20px 22px; font-size: 15px; line-height: 1.6; color: var(--text2); }
+  .saison-titel { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 18px; color: var(--text); margin-bottom: 8px; }
+  .saison ul { margin: 0 0 12px; padding-left: 20px; }
+  .saison li { margin-bottom: 8px; }
+  .saison p { margin: 0 0 12px; }
+  .saison a { color: var(--accent-dark); font-weight: 600; }
+  .saison-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .kk-saison { font-size: 14px; line-height: 1.6; color: var(--text2); background: var(--surface); border: 1px solid var(--border2); border-radius: 10px; padding: 12px 14px; margin: 0 0 16px; }
+</style>
 </head>
 <body>
 
@@ -735,8 +757,20 @@
   <div class="hero-content" style="max-width:880px;">
     <div class="hero-badge">Primes officielles de l’OFSP <span class="calc-year">2027</span> · toutes les caisses</div>
     <h1>Comparatif des caisses-maladie <span class="calc-year">2027</span> :<br>payez-vous <em>trop?</em></h1>
-    <p class="hero-sub">Mêmes prestations, prix plus bas. L’assurance de base est identique de par la loi dans toutes les caisses. Comparez maintenant en 60 secondes.</p>
-    <p class="hero-kd">Déjà décidé? <a href="/fr/resilier-caisse-maladie/#vorlage">Rédiger la résiliation en 2 minutes &rarr;</a></p>
+    <p class="hero-sub vor-box">Mêmes prestations, prix plus bas. L’assurance de base est identique de par la loi dans toutes les caisses. Comparez maintenant en 60 secondes.</p>
+    <p class="hero-kd" data-nur="wechsel">Déjà décidé? <a href="/fr/resilier-caisse-maladie/#vorlage">Rédiger la résiliation en 2 minutes &rarr;</a></p>
+
+    <div class="saison" data-nur="spaet">
+      <div class="saison-titel">Délai manqué? Voici ce qui reste possible.</div>
+      <ul><li><strong>Changer de modèle, à tout moment :</strong> dans le modèle standard, vous pouvez passer tout de suite au médecin de famille, au HMO ou au Telmed auprès de votre caisse. L’économie est en général d’environ 10%.</li><li><strong>Changer de caisse au 1er juillet :</strong> uniquement dans le modèle standard avec franchise 300. La résiliation doit parvenir à la caisse d’ici au 31 mars.</li></ul>
+      <p>Les deux ne se cumulent pas : après un changement de modèle, vous ne pouvez changer de caisse que pour la fin de l’année.</p>
+      <div class="saison-links"><a href="/fr/resilier-caisse-maladie/#kd-closed">Recevoir un rappel en automne &rarr;</a></div>
+    </div>
+    <div class="saison" data-nur="zwischen">
+      <div class="saison-titel">Le prochain changement de caisse, c’est en automne.</div>
+      <p>Les nouvelles primes sont publiées fin septembre. Nous vous envoyons alors votre comparatif. Passer du modèle standard au médecin de famille, au HMO ou au Telmed est possible à tout moment auprès de votre caisse.</p>
+      <div class="saison-links"><a href="/fr/resilier-caisse-maladie/#kd-closed">Recevoir un rappel en automne &rarr;</a><a href="https://handyabo.com/fr/">Comparer les abos mobiles</a><a href="https://handyabo.com/fr/internet/">Comparer internet</a><a href="/fr/assurance-menage/">Vérifier l’assurance ménage</a></div>
+    </div>
 
     <div class="kk-calculator" id="kk-calc" style="text-align:left;">
       <div class="kk-upload" id="kk-upload" hidden>
@@ -790,6 +824,7 @@
           <div class="kk-result-title">Assurances de base les moins chères</div>
           <div class="kk-result-sub" id="kk-result-sub"></div>
         </div>
+        <div class="kk-saison" data-nur="spaet zwischen"><strong>Le délai pour cette année est passé.</strong> Vous pourrez de nouveau changer de caisse au 1er janvier. Passer du modèle standard à un modèle moins cher de votre caisse est possible à tout moment.</div>
         <div class="kk-filters" id="kk-filters" style="display:none;">
           <button class="kk-filter-chip active" data-filter="alle">Toutes</button>
           <button class="kk-filter-chip" data-filter="standard">Standard</button>
@@ -856,7 +891,7 @@
       </div>
     </div>
 
-    <div class="kd-quick">
+    <div class="kd-quick" data-nur="wechsel">
       <div class="kd-quick-text"><strong>Lettre de résiliation en deux minutes.</strong> Choisissez votre ancienne caisse, nous insérons l’adresse et le texte. Vous signez à l’écran et l’envoyez par e-mail ou par la poste, selon ce que votre caisse accepte.</div>
       <form class="kd-quick-form" onsubmit="event.preventDefault();var v=document.getElementById('kd-quick-kasse').value;location.href='/fr/resilier-caisse-maladie/'+(v?'?kasse='+v:'')+'#vorlage';">
         <select id="kd-quick-kasse" aria-label="Votre caisse actuelle"><option value="">Votre caisse actuelle</option></select>
@@ -871,7 +906,7 @@
       </details>
       <details style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:0;">
         <summary style="padding:18px 22px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:15px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;">Quand puis-je changer de caisse-maladie?<span style="color:var(--muted);font-size:18px;">+</span></summary>
-        <div style="padding:0 22px 18px;font-size:14px;color:var(--muted);line-height:1.7;">Une fois par an, pour le 1er janvier. La résiliation doit parvenir à votre caisse actuelle au plus tard le 30 novembre. Les nouvelles primes sont publiées chaque année fin septembre par l’OFSP. C’est alors que la comparaison vaut la peine.</div>
+        <div style="padding:0 22px 18px;font-size:14px;color:var(--muted);line-height:1.7;">En général une fois par an, pour le 1er janvier. La résiliation doit parvenir à votre caisse actuelle au plus tard le 30 novembre. Les nouvelles primes sont publiées chaque année fin septembre par l’OFSP. C’est alors que la comparaison vaut la peine. Dans le modèle standard avec franchise 300, c’est aussi possible au 1er juillet, avec résiliation d’ici au 31 mars. Passer du modèle standard au médecin de famille, au HMO ou au Telmed est possible à tout moment auprès de votre caisse.</div>
       </details>
       <details style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:0;">
         <summary style="padding:18px 22px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:15px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;">Quelle est la différence entre standard, HMO et médecin de famille?<span style="color:var(--muted);font-size:18px;">+</span></summary>
@@ -1082,8 +1117,9 @@
 <!-- CTA -->
 <section class="cta-section">
   <div class="cta-inner">
-    <h2>Vérifiez votre prime avant le délai</h2>
-    <p>Vous pouvez changer chaque année au 1er janvier. La résiliation doit être parvenue à votre caisse au plus tard le 30 novembre.</p>
+    <h2><span data-nur="wechsel">Vérifiez votre prime avant le délai</span><span data-nur="spaet zwischen">Comparez dès maintenant pour l’automne</span></h2>
+    <p data-nur="wechsel">Vous pouvez changer chaque année au 1er janvier. La résiliation doit être parvenue à votre caisse au plus tard le 30 novembre.</p>
+    <p data-nur="spaet zwischen">Vous pourrez de nouveau changer au 1er janvier. Le calculateur montre ce que vous payez en trop aujourd’hui.</p>
     <a href="#kk-rechner" class="cta-btn">Vers le calculateur de primes &rarr;</a>
   </div>
 </section>
@@ -1103,7 +1139,7 @@
 </footer>
 
 <script src="/js/combobox.js?v=f97997fe"></script>
-<script src="/js/rechner.js?v=26836212" data-rating="/rating-daten.json?v=acb2c0f9"></script>
+<script src="/js/rechner.js?v=fd575fb2" data-rating="/rating-daten.json?v=acb2c0f9"></script>
 <script>
 // i-Symbole: Hover am Rechner, Tippen auf dem Handy. Ein Klick darf nicht das
 // Feld dahinter öffnen (die Symbole sitzen in <label>), und der Text wird so

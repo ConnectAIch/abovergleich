@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-saison="spaet">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -100,7 +100,7 @@
       "name": "When can I switch health insurer?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Once a year, with effect from 1 January. The cancellation must reach your current insurer by 30 November at the latest. The FOPH publishes the new premiums at the end of September."
+        "text": "Usually once a year, with effect from 1 January. The cancellation must reach your current insurer by 30 November at the latest. The FOPH publishes the new premiums at the end of September. On the standard model with a 300 deductible you can also switch on 1 July, cancelling by 31 March. Moving from the standard model to family doctor, HMO or Telmed is possible with your insurer at any time."
       }
     },
     {
@@ -688,6 +688,28 @@
     .vertical-card { padding: 24px; }
   }
 </style>
+<!-- Saison: spaet = nach der Frist bis 31. März, zwischen = April bis September,
+     wechsel = 1. Oktober bis 30. November. Elemente mit data-nur="…" erscheinen
+     nur dann. Ohne Skript gilt der Wert im <html>-Tag. Lokal testen: ?saison=wechsel -->
+<script>(function () {
+  var m = new Date().getMonth(), s = m > 10 || m < 3 ? 'spaet' : m < 9 ? 'zwischen' : 'wechsel';
+  if (location.hostname === 'localhost') s = new URLSearchParams(location.search).get('saison') || s;
+  document.documentElement.dataset.saison = s;
+})();</script>
+<style>
+  html[data-saison="spaet"] [data-nur]:not([data-nur~="spaet"]),
+  html[data-saison="zwischen"] [data-nur]:not([data-nur~="zwischen"]),
+  html[data-saison="wechsel"] [data-nur]:not([data-nur~="wechsel"]) { display: none !important; }
+  .hero-sub.vor-box { margin-bottom: 24px; }
+  .saison { max-width: 700px; margin: 0 auto 32px; text-align: left; background: var(--surface); border: 1px solid var(--border2); border-left: 4px solid var(--accent); border-radius: 12px; padding: 20px 22px; font-size: 15px; line-height: 1.6; color: var(--text2); }
+  .saison-titel { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 18px; color: var(--text); margin-bottom: 8px; }
+  .saison ul { margin: 0 0 12px; padding-left: 20px; }
+  .saison li { margin-bottom: 8px; }
+  .saison p { margin: 0 0 12px; }
+  .saison a { color: var(--accent-dark); font-weight: 600; }
+  .saison-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .kk-saison { font-size: 14px; line-height: 1.6; color: var(--text2); background: var(--surface); border: 1px solid var(--border2); border-radius: 10px; padding: 12px 14px; margin: 0 0 16px; }
+</style>
 </head>
 <body>
 
@@ -735,8 +757,20 @@
   <div class="hero-content" style="max-width:880px;">
     <div class="hero-badge">Official FOPH premiums <span class="calc-year">2027</span> · all insurers</div>
     <h1>Health insurance comparison <span class="calc-year">2027</span>:<br>are you paying too <em>much?</em></h1>
-    <p class="hero-sub">Same cover, lower price. By law, basic health insurance is identical with every insurer. Compare now in 60 seconds.</p>
-    <p class="hero-kd">Already decided? <a href="/en/cancel-health-insurance/#vorlage">Create your cancellation in 2 minutes &rarr;</a></p>
+    <p class="hero-sub vor-box">Same cover, lower price. By law, basic health insurance is identical with every insurer. Compare now in 60 seconds.</p>
+    <p class="hero-kd" data-nur="wechsel">Already decided? <a href="/en/cancel-health-insurance/#vorlage">Create your cancellation in 2 minutes &rarr;</a></p>
+
+    <div class="saison" data-nur="spaet">
+      <div class="saison-titel">Missed the deadline? You still have options.</div>
+      <ul><li><strong>Change your model, at any time:</strong> if you are on the standard model, you can move to the family doctor, HMO or Telmed model with your insurer right away. That usually saves around 10%.</li><li><strong>Switch insurer on 1 July:</strong> only on the standard model with a 300 deductible. Your cancellation must reach the insurer by 31 March.</li></ul>
+      <p>You cannot do both: once you change model, you can only switch insurer again at the end of the year.</p>
+      <div class="saison-links"><a href="/en/cancel-health-insurance/#kd-closed">Remind me in autumn &rarr;</a></div>
+    </div>
+    <div class="saison" data-nur="zwischen">
+      <div class="saison-titel">You can switch insurer again in autumn.</div>
+      <p>The new premiums come out at the end of September, and we then send you your comparison. You can move from the standard model to family doctor, HMO or Telmed with your insurer at any time.</p>
+      <div class="saison-links"><a href="/en/cancel-health-insurance/#kd-closed">Remind me in autumn &rarr;</a><a href="https://handyabo.com/en/">Compare mobile plans</a><a href="https://handyabo.com/en/internet/">Compare internet</a><a href="/en/household-insurance/">Check household insurance</a></div>
+    </div>
 
     <div class="kk-calculator" id="kk-calc" style="text-align:left;">
       <div class="kk-upload" id="kk-upload" hidden>
@@ -790,6 +824,7 @@
           <div class="kk-result-title">Cheapest basic health insurance</div>
           <div class="kk-result-sub" id="kk-result-sub"></div>
         </div>
+        <div class="kk-saison" data-nur="spaet zwischen"><strong>This year’s deadline has passed.</strong> You can switch insurer again on 1 January. Moving from the standard model to a cheaper model with your insurer is possible at any time.</div>
         <div class="kk-filters" id="kk-filters" style="display:none;">
           <button class="kk-filter-chip active" data-filter="alle">All</button>
           <button class="kk-filter-chip" data-filter="standard">Standard</button>
@@ -856,7 +891,7 @@
       </div>
     </div>
 
-    <div class="kd-quick">
+    <div class="kd-quick" data-nur="wechsel">
       <div class="kd-quick-text"><strong>Cancellation letter in two minutes.</strong> Choose your old insurer and we fill in the address and text. You sign on screen and send it by email or post, depending on what your insurer accepts.</div>
       <form class="kd-quick-form" onsubmit="event.preventDefault();var v=document.getElementById('kd-quick-kasse').value;location.href='/en/cancel-health-insurance/'+(v?'?kasse='+v:'')+'#vorlage';">
         <select id="kd-quick-kasse" aria-label="Your current insurer"><option value="">Your current insurer</option></select>
@@ -871,7 +906,7 @@
       </details>
       <details style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:0;">
         <summary style="padding:18px 22px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:15px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;">When can I switch health insurer?<span style="color:var(--muted);font-size:18px;">+</span></summary>
-        <div style="padding:0 22px 18px;font-size:14px;color:var(--muted);line-height:1.7;">Once a year, with effect from 1 January. Your cancellation must reach your current insurer by 30 November at the latest. The FOPH publishes the new premiums at the end of September each year. That is when comparing pays off.</div>
+        <div style="padding:0 22px 18px;font-size:14px;color:var(--muted);line-height:1.7;">Usually once a year, with effect from 1 January. Your cancellation must reach your current insurer by 30 November at the latest. The FOPH publishes the new premiums at the end of September each year. That is when comparing pays off. On the standard model with a 300 deductible you can also switch on 1 July, cancelling by 31 March. Moving from the standard model to family doctor, HMO or Telmed is possible with your insurer at any time.</div>
       </details>
       <details style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:0;">
         <summary style="padding:18px 22px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:15px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;">What is the difference between standard, HMO and family doctor?<span style="color:var(--muted);font-size:18px;">+</span></summary>
@@ -1082,8 +1117,9 @@
 <!-- CTA -->
 <section class="cta-section">
   <div class="cta-inner">
-    <h2>Check your premium before the deadline</h2>
-    <p>You can switch every year with effect from 1 January. Your cancellation must have reached your insurer by 30 November.</p>
+    <h2><span data-nur="wechsel">Check your premium before the deadline</span><span data-nur="spaet zwischen">Compare now, ready for autumn</span></h2>
+    <p data-nur="wechsel">You can switch every year with effect from 1 January. Your cancellation must have reached your insurer by 30 November.</p>
+    <p data-nur="spaet zwischen">You can switch again on 1 January. The calculator shows what you are overpaying today.</p>
     <a href="#kk-rechner" class="cta-btn">Go to the premium calculator &rarr;</a>
   </div>
 </section>
@@ -1103,7 +1139,7 @@
 </footer>
 
 <script src="/js/combobox.js?v=f97997fe"></script>
-<script src="/js/rechner.js?v=26836212" data-rating="/rating-daten.json?v=acb2c0f9"></script>
+<script src="/js/rechner.js?v=fd575fb2" data-rating="/rating-daten.json?v=acb2c0f9"></script>
 <script>
 // i-Symbole: Hover am Rechner, Tippen auf dem Handy. Ein Klick darf nicht das
 // Feld dahinter öffnen (die Symbole sitzen in <label>), und der Text wird so

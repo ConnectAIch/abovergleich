@@ -13,6 +13,9 @@ const ROUTE = {
   blog26:    { de: '/blog/krankenkasse-mit-26/', fr: '/fr/guide/caisse-maladie-a-26-ans/', en: '/en/guide/health-insurance-at-26/' },
 };
 const route = key => ROUTE[key][LANG];
+// 'spaet', 'zwischen' oder 'wechsel', siehe Kopf der Startseite. Nur in der
+// Wechselsaison führt der Rechner zur Kündigung.
+const SAISON = document.documentElement.dataset.saison || 'wechsel';
 
 // Die Rating-Daten trägt das <script>-Tag mit (data-rating), damit
 // build_kk_pages.bust_assets() die ?v= Prüfsumme in der HTML-Seite nachführt.
@@ -148,6 +151,17 @@ const T = {
   saveKnown: { de: '<strong>CHF {amount} pro Jahr</strong> sparst du mit {insurer}. <a href="{href}">Jetzt wechseln &rarr;</a>',
     fr: 'Vous économisez <strong>CHF {amount} par an</strong> avec {insurer}. <a href="{href}">Changer maintenant &rarr;</a>',
     en: 'You save <strong>CHF {amount} a year</strong> with {insurer}. <a href="{href}">Switch now &rarr;</a>' },
+  // Ausserhalb der Wechselsaison (data-saison im <html>, gesetzt in der Startseite)
+  offModel: { de: '<strong>CHF {amount} pro Monat</strong> weniger mit {tariff} bei deiner Kasse. Den Wechsel aus dem Standardmodell kannst du jederzeit verlangen.',
+    fr: '<strong>CHF {amount} par mois</strong> de moins avec {tariff} auprès de votre caisse. Vous pouvez quitter le modèle standard à tout moment.',
+    en: '<strong>CHF {amount} a month</strong> less with {tariff} at your insurer. You can move out of the standard model at any time.' },
+  offIfStandard: { de: 'Falls du im Standardmodell bist: ', fr: 'Si vous êtes dans le modèle standard : ', en: 'If you are on the standard model: ' },
+  offInsurer: { de: '{insurer} wäre CHF {amount} pro Jahr günstiger. Dorthin wechseln kannst du auf den 1. Januar.',
+    fr: '{insurer} coûterait CHF {amount} de moins par an. Vous pouvez y passer au 1er janvier.',
+    en: '{insurer} would be CHF {amount} a year cheaper. You can switch there on 1 January.' },
+  offInsurerJuly: { de: '{insurer} wäre CHF {amount} pro Jahr günstiger. Mit Standardmodell und Franchise 300 kannst du auf den 1. Juli wechseln, mit Kündigung bis 31. März.',
+    fr: '{insurer} coûterait CHF {amount} de moins par an. Avec le modèle standard et la franchise 300, vous pouvez changer au 1er juillet, avec résiliation d’ici au 31 mars.',
+    en: '{insurer} would be CHF {amount} a year cheaper. On the standard model with a 300 deductible you can switch on 1 July, cancelling by 31 March.' },
   pickerNarrowed: { de: 'Passt zu {n} Tarifen. Welcher steht auf deiner Police?', fr: 'Correspond à {n} tarifs. Lequel figure sur votre police?',
     en: 'Matches {n} tariffs. Which one is on your policy?' },
   pickerAll: { de: 'Anderes Modell? Tarif wählen', fr: 'Autre modèle? Choisir le tarif', en: 'Different model? Choose your tariff' },
@@ -743,8 +757,22 @@ async function checkKK() {
       const picked = !ownGuessed && ownChoices.length === 1 && paid ? t('fromBill') : '';
       const hint = matchOther || (!ownGuessed ? '' : t('assumeStandard'));
       const noMatch = matchNone ? matchNote : '';
+      const offSeason = () => {
+        const parts = [];
+        const std = ownPick.model_type === 'standard';
+        const alt = std ? ownOffers.filter(p => p.model_type !== 'standard').sort((a, b) => a.premium - b.premium)[0] : null;
+        if (alt && ownPick.premium - alt.premium >= 1) {
+          parts.push((ownGuessed ? t('offIfStandard') : '') + t('offModel', { amount: fmt(ownPick.premium - alt.premium), tariff: tariffLabel(alt) }));
+        }
+        if (best.insurer_id !== currentId) {
+          const july = SAISON === 'spaet' && std && Number(data.franchise) === 300 && ageKey(data.age_class) !== 'KIN';
+          parts.push(t(july ? 'offInsurerJuly' : 'offInsurer', { insurer: best.insurer_name, amount: fmt0(saveAll) }));
+        }
+        return parts.join('<br>') || t('alreadyCheapest');
+      };
       const save = saveAll < 12
         ? t('alreadyCheapest')
+        : SAISON !== 'wechsel' ? offSeason()
         : t(ownGuessed ? 'saveGuessed' : 'saveKnown', { amount: fmt0(saveAll), insurer: best.insurer_name,
             href: `${route('kuendigen')}?kasse=${currentId}&neu=${best.insurer_id}#wechsel` });
       const tariffs = ownChoices.map((p, i) => `<div class="kk-own-tariff${p === ownPick ? ' selected' : ''}" data-i="${i}">
@@ -831,13 +859,14 @@ async function checkKK() {
       // (erst bei der neuen Kasse anmelden, dann die alte kündigen). Eigene
       // Kasse, anderes Modell: das ändert man bei der Kasse selbst, ohne Kündigung.
       let cta = '', flow = null;
-      if (!isOwn) {
+      if (!isOwn && SAISON === 'wechsel') {
         const q = new URLSearchParams();
         if (currentId) q.set('kasse', currentId);
         q.set('neu', p.insurer_id);
         flow = `${route('kuendigen')}?${q}#wechsel`;
         cta = `<a href="${flow}" class="kk-link">${t('switchTo')} ${arrowSvg}</a>`;
-      } else if (p !== ownPick) {
+      } else if (isOwn && p !== ownPick && (SAISON === 'wechsel' || ownPick.model_type === 'standard')) {
+        // aus einem Sparmodell heraus geht es nur auf Ende Jahr (KVV Art. 100 Abs. 3)
         const link = affiliateLink(p.insurer_name);
         if (link) cta = `<a href="${link}" target="_blank" rel="noopener sponsored" class="kk-link">${t('changeModel')} ${arrowSvg}</a>`;
       }
