@@ -16,7 +16,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 //
 // 3. POST { action: 'erinnern' } (täglich, GitHub Action): höchstens je eine
 //    Erinnerung «noch nicht abgeholt» (nach 2 Tagen), «schon angemeldet?»
-//    (3 Tage nach dem Abholen) und «Kündigung bestätigt?» (ab 10. Dezember).
+//    (3 Tage nach dem Abholen, bei früh geschriebenen Briefen erst ab
+//    1. Oktober, wenn die Prämien da sind) und «Kündigung bestätigt?» (ab 10. Dezember).
 //    Idempotent: jede Erinnerung geht pro Brief genau einmal raus.
 // 4. POST { action: 'antwort', t, frage, a } (Abholseite): Antwort speichern.
 //
@@ -61,6 +62,8 @@ const TX: Record<string, Record<Lang, string>> = {
   w_post: { de: '<strong>Abschicken:</strong> PDF ausdrucken und per Post an {k}, spätestens eine Woche vor dem {d}. Einschreiben empfohlen.', fr: '<strong>Envoyer :</strong> imprimer le PDF et l’envoyer par la poste à {k}, au plus tard une semaine avant le {d}. Recommandé conseillé.', en: '<strong>Send it:</strong> print the PDF and post it to {k}, at least one week before {d}. Registered mail recommended.' },
   w_neu: { de: '<strong>Dann bei {n} anmelden</strong>, online in etwa 10 Minuten, ohne Gesundheitsfragen.', fr: '<strong>Puis s’inscrire chez {n}</strong>, en ligne en 10 minutes environ, sans questions de santé.', en: '<strong>Then sign up with {n}</strong>, online in about 10 minutes, no health questions.' },
   w_neu_form: { de: '<strong>Dann bei {n} anmelden.</strong> {n} hat keine Online-Anmeldung: Offerte anfordern oder Beitrittsformular ausfüllen.', fr: '<strong>Puis s’inscrire chez {n}.</strong> {n} n’a pas d’inscription en ligne : demandez une offre ou remplissez le formulaire d’adhésion.', en: '<strong>Then sign up with {n}.</strong> {n} has no online sign-up: request an offer or fill in the membership form.' },
+  w_frueh: { de: '<strong>Ende September {j} vergleichen</strong> und bei der neuen Kasse anmelden. Dann sind die Prämien {y} da. Ohne neue Kasse bleibst du bei {k} versichert.', fr: '<strong>Fin septembre {j}, comparer</strong> et s’inscrire auprès de la nouvelle caisse. Les primes {y} sont alors publiées. Sans nouvelle caisse, vous restez assuré chez {k}.', en: '<strong>At the end of September {j}, compare</strong> and sign up with your new insurer. The {y} premiums are out then. Without a new insurer you stay insured with {k}.' },
+  find: { de: 'Günstigste Kasse finden', fr: 'Trouver la caisse la moins chère', en: 'Find the cheapest insurer' },
   s_next_n: { de: 'Nächster Schritt: bei {n} anmelden', fr: 'Prochaine étape : s’inscrire chez {n}', en: 'Next step: sign up with {n}' },
   s_next: { de: 'Deine Kündigung an {k}: so geht es weiter', fr: 'Votre résiliation pour {k} : la suite', en: 'Your cancellation to {k}: what happens next' },
   p_fwd: { de: 'Frist: bis <strong>{d}</strong> bei der Kasse.', fr: 'Délai : elle doit parvenir à la caisse au plus tard le <strong>{d}</strong>.', en: 'Deadline: it must reach the insurer by <strong>{d}</strong>.' },
@@ -84,6 +87,11 @@ const TX: Record<string, Record<Lang, string>> = {
 };
 const tx = (k: string, l: Lang, v: Record<string, string> = {}) =>
   (TX[k][l] || TX[k].de).replace(/\{(\w)\}/g, (_, x) => v[x] ?? '');
+// Jahr der Kündigungsfrist («30. November 2027»), 0 wenn keines dabeisteht.
+// Früh heisst: die Prämien fürs Wechseljahr sind noch nicht veröffentlicht.
+const fristJahr = (d: unknown) => parseInt((String(d || '').match(/20\d\d/) || ['0'])[0]);
+const PRAEMIEN_DA = (jahr: number) => Date.UTC(jahr, 9, 1);
+const frueh = (d: unknown) => fristJahr(d) > 0 && Date.now() < PRAEMIEN_DA(fristJahr(d));
 const MAX_PDF = 2_500_000; // Base64-Zeichen, rund 1,8 MB PDF
 const BUCKET = 'kuendigungen';
 
@@ -120,7 +128,9 @@ function mail(p: { kasse: string; deadline: string; link: string; lang: Lang; ka
     : p.kanal === 'mail' && p.ziel ? tx('w_mail', l, { k: esc(p.kasse), z: esc(p.ziel), m: esc(mailto) })
     : p.kanal === 'portal' && p.ziel ? tx('w_portal', l, { k: esc(p.kasse), z: esc(p.ziel) })
     : tx('w_post', l, { k: esc(p.kasse), d: esc(p.deadline) });
-  const neu = p.neu ? `<p style="margin:0 0 20px;">${tx(p.neuOnline ? 'w_neu' : 'w_neu_form', l, { n: esc(p.neu) })}</p>` : '';
+  const j = fristJahr(p.deadline);
+  const neu = frueh(p.deadline) ? `<p style="margin:0 0 20px;">${tx('w_frueh', l, { j: String(j), y: String(j + 1), k: esc(p.kasse) })}</p>`
+    : p.neu ? `<p style="margin:0 0 20px;">${tx(p.neuOnline ? 'w_neu' : 'w_neu_form', l, { n: esc(p.neu) })}</p>` : '';
   return `<!doctype html><html lang="${l}"><body style="margin:0;background:#fafaf9;font-family:Inter,Arial,sans-serif;color:#1c1917;">
 <div style="max-width:520px;margin:0 auto;padding:28px 20px;font-size:15px;line-height:1.6;">
   <div style="font-size:20px;font-weight:800;margin-bottom:18px;">abo<span style="color:#a68600;">vergleich</span>.com</div>
@@ -229,22 +239,26 @@ async function erinnern(key: string) {
   }
 
   // b) drei Tage nach dem Abholen: schon bei der neuen Kasse angemeldet?
+  // Briefe, deren Prämien noch nicht da sind, warten bis zum 1. Oktober.
+  const y = now.getUTCFullYear();
+  const wartet = now.getTime() < PRAEMIEN_DA(y) ? y : y + 1;
   const { data: b } = await base().not('downloaded_at', 'is', null).is('erinnert_anmeldung_at', null).is('angemeldet', null)
+    .or(`deadline.is.null,deadline.not.like.*${wartet}*`)
     .lt('downloaded_at', new Date(now.getTime() - 3 * day).toISOString());
   for (const d of b || []) {
     const l = lng(d.lang);
     const subj = (v: (s: string) => string) => d.neu ? tx('s_reg_n', l, { n: v(d.neu) }) : tx('s_reg', l);
     const ok = await send(key, d.email, subj((s) => s), frame(subj(esc),
-      `<p style="margin:0 0 18px;">${tx('p_reg', l, { k: esc(d.kasse) })}</p>
+      `<p style="margin:0 0 18px;">${tx('p_reg', l, { k: esc(d.kasse) })}${d.neu ? '' : ` <a href="${SITE}${HOME[l]}#kk-rechner" style="color:#a68600;">${tx('find', l)}</a>`}</p>
        ${btn(page(d.token, '&frage=anmeldung&a=ja', l), tx('yes_done', l))}${btn(page(d.token, '&frage=anmeldung&a=nein', l), tx('not_yet', l), false)}`, d.token, l));
     if (ok) { await supabase.from('kk_kuendigung_pdf').update({ erinnert_anmeldung_at: iso }).eq('token', d.token); out.anmeldung++; }
   }
 
-  // c) ab 10. Dezember: Kündigung bestätigt? Nur Briefe aus dieser Saison.
-  const y = now.getUTCFullYear();
+  // c) ab 10. Dezember: Kündigung bestätigt? Nur Briefe mit Frist in diesem
+  // Jahr, egal wann geschrieben (im Dezember entstehen schon die nächsten).
   if (now >= new Date(Date.UTC(y, 11, 10))) {
     const { data: c } = await base().not('downloaded_at', 'is', null).is('erinnert_bestaetigung_at', null).is('bestaetigt', null)
-      .gt('created_at', new Date(Date.UTC(y, 7, 1)).toISOString());
+      .like('deadline', `%${y}%`);
     for (const d of c || []) {
       const l = lng(d.lang);
       const ok = await send(key, d.email, tx('s_conf', l, { k: d.kasse }), frame(tx('s_conf', l, { k: esc(d.kasse) }),

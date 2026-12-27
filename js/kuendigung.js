@@ -88,6 +88,9 @@
     nx_neu_form: { de: '{n} hat keine Online-Anmeldung: Offerte anfordern oder Beitrittsformular ausfüllen. Beginn {d}.', fr: '{n} n’a pas d’inscription en ligne : demandez une offre ou remplissez le formulaire d’adhésion. Début le {d}.', en: '{n} has no online sign-up: request an offer or fill in the membership form. Start {d}.' },
     nx_find: { de: 'Günstigste Kasse finden', fr: 'Trouver la caisse la moins chère', en: 'Find the cheapest insurer' },
     nx_find_sub: { de: 'Dann dort anmelden, online in etwa 10 Minuten.', fr: 'Puis s’y inscrire, en ligne en 10 minutes environ.', en: 'Then sign up there, online in about 10 minutes.' },
+    nx_early: { de: 'Ende September {j}: vergleichen und anmelden', fr: 'Fin septembre {j} : comparer et s’inscrire', en: 'End of September {j}: compare and sign up' },
+    nx_early_sub: { de: 'Dann sind die Prämien {y} da und du wählst die neue Kasse.', fr: 'Les primes {y} sont alors publiées et vous choisissez la nouvelle caisse.', en: 'The {y} premiums are out then and you choose your new insurer.' },
+    nx_early_conf: { de: 'Meldest du dich bei keiner neuen Kasse an, bleibst du bei {k} versichert.', fr: 'Si vous ne vous inscrivez pas ailleurs, vous restez assuré chez {k}.', en: 'If you don’t sign up elsewhere, you stay insured with {k}.' },
     nx_conf: { de: 'Danach bestätigt die neue Kasse den Wechsel. Bis dahin bleibst du bei {k} versichert.', fr: 'Ensuite, la nouvelle caisse confirme le changement. D’ici là, vous restez assuré chez {k}.', en: 'The new insurer then confirms the switch. Until then you stay insured with {k}.' },
     send_fail: { de: 'Der Versand hat nicht geklappt. Bitte nochmals versuchen.', fr: 'L’envoi n’a pas fonctionné. Veuillez réessayer.', en: 'Sending didn’t work. Please try again.' },
     attach: { de: ' Das PDF hängst du dann an die Mail an die Kasse an.', fr: ' Joignez ensuite le PDF à l’e-mail destiné à la caisse.', en: ' Then attach the PDF to the email to your insurer.' },
@@ -166,6 +169,9 @@
   // endet erst, wenn die neue sie bestätigt), aber so vergisst man keinen Teil.
   var neu = KASSEN.find(function (k) { return String(k.id) === new URLSearchParams(location.search).get('neu'); });
   if (neu && String(neu.id) === sel.value) neu = null;
+  // Früh geschrieben: Prämien fürs Wechseljahr gibt es noch nicht, also auch
+  // keine Empfehlung für eine neue Kasse aus den alten Prämien.
+  if (D.frueh) neu = null;
   // UTM anhängen, auch wenn der Rechner-Link schon ? oder # enthält
   function utm(u) {
     var h = u.indexOf('#'), a = h < 0 ? u : u.slice(0, h), z = h < 0 ? '' : u.slice(h);
@@ -197,16 +203,17 @@
   }
 
   var days = Math.floor((DEADLINE - new Date()) / 86400000);
-  if (days >= 0) $('kd-left').textContent = days === 0 ? t('last') : t('left', { n: days });
+  if (days >= 0 && !D.frueh) $('kd-left').textContent = days === 0 ? t('last') : t('left', { n: days });
   // Nach der Frist keinen Brief mehr «fristgerecht auf den 31. Dezember»
   // erstellen lassen, er käme zu spät. Die Seite erklärt den nächsten Termin.
   if (days < 0) {
     $('kd-left').textContent = t('closed_left');
     $('kd-tool').hidden = true;
     $('kd-closed').hidden = false;
-    closedWecker();
+    $('erinnern').hidden = false;
   }
-  // Nach der Frist: Wecker fürs nächste Jahr, gleiche Anmeldung wie im Rechner
+  closedWecker();
+  // Vor den Prämien und nach der Frist: Wecker fürs nächste Jahr, gleiche Anmeldung wie im Rechner
   // (Funktion wecker, Double Opt-in). Angaben aus dem Rechner vorbelegen.
   function closedWecker() {
     var pr = {};
@@ -611,7 +618,9 @@
     } else {
       step1 = '<div class="kd-nx-sub">' + t('nx_post', { n: nm, d: d }) + dl + '</div>';
     }
-    var step2 = neu
+    var step2 = D.frueh
+      ? '<strong>' + t('nx_early', { j: D.jahr - 1 }) + '</strong><div class="kd-nx-sub">' + t('nx_early_sub', { y: D.jahr }) + '</div>'
+      : neu
       ? (neuGo ? '<a class="kd-go sec" id="kd-neu-go" href="' + esc(neuLink()) + '" target="_blank" rel="noopener sponsored">' + t('nx_neu', { n: esc(neu.name) }) + ' &rarr;</a>' : '<strong>' + t('nx_neu', { n: esc(neu.name) }) + '</strong>') +
         '<div class="kd-nx-sub">' + (neu.online === false ? t('nx_neu_form', { n: esc(neu.name), d: esc(D.start) }) : t('nx_neu_sub', { d: esc(D.start) })) + '</div>'
       : '<a class="kd-go sec" href="' + esc(D.calc) + '">' + t('nx_find') + ' &rarr;</a><div class="kd-nx-sub">' + t('nx_find_sub') + '</div>';
@@ -619,7 +628,7 @@
       '<p>' + t(k.mail ? 'done_1_mail' : 'done_1', { m: esc(val('kd-email')) }) + ' <span class="kd-done-small">' + t('done_2') + '</span></p></div></div>' +
       '<div class="kd-nx-h">' + t('nx_h') + '</div>' +
       '<ol class="kd-nx"><li>' + step1 + '</li><li>' + step2 + '</li></ol>' +
-      '<div class="kd-nx-sub">' + t('nx_conf', { k: nm }) + '</div>';
+      '<div class="kd-nx-sub">' + t(D.frueh ? 'nx_early_conf' : 'nx_conf', { k: nm }) + '</div>';
     box.hidden = false;
     var m = $('kd-mailto');
     if (m) m.addEventListener('click', function () { track('kuendigung_mail'); });

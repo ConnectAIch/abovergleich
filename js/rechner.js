@@ -33,6 +33,7 @@ const T = {
   weckerInvalid: { de: 'Dieser Link ist nicht mehr gültig. Melde dich einfach nochmals an.',
     fr: 'Ce lien n’est plus valable. Inscrivez-vous simplement à nouveau.',
     en: 'This link is no longer valid. Just sign up again.' },
+  weckerCheckFields: { de: 'Bitte E-Mail, PLZ und Jahrgang prüfen.', fr: 'Veuillez vérifier l’e-mail, le NPA et l’année de naissance.', en: 'Please check email, postcode and birth year.' },
   weckerFailed: { de: 'Anmeldung nicht möglich.', fr: 'Inscription impossible.', en: 'Sign-up not possible.' },
   weckerAlready: { de: 'Du bist schon angemeldet. Wir haben deine Angaben aktualisiert.',
     fr: 'Vous êtes déjà inscrit. Nous avons mis à jour vos données.',
@@ -156,12 +157,12 @@ const T = {
     fr: '<strong>CHF {amount} par mois</strong> de moins avec {tariff} auprès de votre caisse. Vous pouvez quitter le modèle standard à tout moment.',
     en: '<strong>CHF {amount} a month</strong> less with {tariff} at your insurer. You can move out of the standard model at any time.' },
   offIfStandard: { de: 'Falls du im Standardmodell bist: ', fr: 'Si vous êtes dans le modèle standard : ', en: 'If you are on the standard model: ' },
-  offInsurer: { de: '{insurer} wäre CHF {amount} pro Jahr günstiger. Dorthin wechseln kannst du auf den 1. Januar.',
-    fr: '{insurer} coûterait CHF {amount} de moins par an. Vous pouvez y passer au 1er janvier.',
-    en: '{insurer} would be CHF {amount} a year cheaper. You can switch there on 1 January.' },
-  offInsurerJuly: { de: '{insurer} wäre CHF {amount} pro Jahr günstiger. Mit Standardmodell und Franchise 300 kannst du auf den 1. Juli wechseln, mit Kündigung bis 31. März.',
-    fr: '{insurer} coûterait CHF {amount} de moins par an. Avec le modèle standard et la franchise 300, vous pouvez changer au 1er juillet, avec résiliation d’ici au 31 mars.',
-    en: '{insurer} would be CHF {amount} a year cheaper. On the standard model with a 300 deductible you can switch on 1 July, cancelling by 31 March.' },
+  offInsurer: { de: '{insurer} wäre CHF {amount} pro Jahr günstiger. Dorthin wechseln kannst du auf den 1. Januar. <a href="#wecker-cta">Wecker stellen &rarr;</a>',
+    fr: '{insurer} coûterait CHF {amount} de moins par an. Vous pouvez y passer au 1er janvier. <a href="#wecker-cta">Activer le rappel &rarr;</a>',
+    en: '{insurer} would be CHF {amount} a year cheaper. You can switch there on 1 January. <a href="#wecker-cta">Set a reminder &rarr;</a>' },
+  offInsurerJuly: { de: '{insurer} wäre CHF {amount} pro Jahr günstiger. Mit Standardmodell und Franchise 300 kannst du ausnahmsweise schon auf den 1. Juli wechseln, mit Kündigung bis 31. März und nur ohne Modellwechsel.',
+    fr: '{insurer} coûterait CHF {amount} de moins par an. Avec le modèle standard et la franchise 300, vous pouvez exceptionnellement changer dès le 1er juillet, avec résiliation d’ici au 31 mars et sans changer de modèle entre-temps.',
+    en: '{insurer} would be CHF {amount} a year cheaper. On the standard model with a 300 deductible you can, as an exception, switch on 1 July, cancelling by 31 March and without changing model first.' },
   pickerNarrowed: { de: 'Passt zu {n} Tarifen. Welcher steht auf deiner Police?', fr: 'Correspond à {n} tarifs. Lequel figure sur votre police?',
     en: 'Matches {n} tariffs. Which one is on your policy?' },
   pickerAll: { de: 'Anderes Modell? Tarif wählen', fr: 'Autre modèle? Choisir le tarif', en: 'Different model? Choose your tariff' },
@@ -384,25 +385,39 @@ const WECKER_API = SUPABASE_URL + '/functions/v1/wecker';
     calc.parentNode.insertBefore(b, calc);
   }
   try { window._weckerEnabled = (await (await fetch(WECKER_API)).json()).enabled; } catch (e) {}
-  const form = document.getElementById('wecker-form');
-  if (!form) return;
-  form.addEventListener('submit', async ev => {
-    ev.preventDefault();
-    const msg = document.getElementById('wecker-msg');
-    const say = (t, err) => { msg.textContent = t; msg.classList.toggle('err', !!err); };
-    const v = id => document.getElementById(id).value;
-    const btn = form.querySelector('button'); btn.disabled = true; say('');
-    try {
-      const res = await fetch(WECKER_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-        email: v('wecker-email'), plz: v('kk-plz'), jahrgang: v('kk-year'), franchise: v('kk-franchise'),
-        accident_included: v('kk-accident') === 'true', current_insurer_id: v('kk-current') || null,
-        paid_monthly: parseFloat((v('kk-paid') || '').replace(',', '.')) || null, lang: LANG }) });
-      const r = await res.json();
-      if (!res.ok || r.error) throw new Error(serverMsg(r.error, 'weckerFailed'));
-      say(r.already ? t('weckerAlready') : t('weckerCheckMail'));
-      form.reset();
-    } catch (e) { say(e.message, true); } finally { btn.disabled = false; }
-  });
+  const v = id => document.getElementById(id).value;
+  // Zwei Formulare, ein Weg: im Ergebnis mit den Angaben aus dem Rechner, oben
+  // im Saison-Kasten mit eigenen Feldern (ausserhalb der Wechselsaison).
+  const wire = (formId, msgId, angaben) => {
+    const form = document.getElementById(formId);
+    if (!form) return;
+    form.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const msg = document.getElementById(msgId);
+      const say = (t, err) => { msg.textContent = t; msg.classList.toggle('err', !!err); };
+      const daten = angaben();
+      // Im Kasten oben gibt es keinen Rechner, auf den der Server verweisen könnte
+      if (formId === 'alert-form' && !(/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(daten.email.trim()) && /^[1-9]\d{3}$/.test(daten.plz.trim()) && /^(19|20)\d{2}$/.test(daten.jahrgang.trim()))) {
+        say(t('weckerCheckFields'), true);
+        return;
+      }
+      const btn = form.querySelector('button'); btn.disabled = true; say('');
+      try {
+        const res = await fetch(WECKER_API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...daten, lang: LANG }) });
+        const r = await res.json();
+        if (!res.ok || r.error) throw new Error(serverMsg(r.error, 'weckerFailed'));
+        say(r.already ? t('weckerAlready') : t('weckerCheckMail'));
+        form.reset();
+      } catch (e) { say(e.message, true); } finally { btn.disabled = false; }
+    });
+  };
+  wire('wecker-form', 'wecker-msg', () => ({
+    email: v('wecker-email'), plz: v('kk-plz'), jahrgang: v('kk-year'), franchise: v('kk-franchise'),
+    accident_included: v('kk-accident') === 'true', current_insurer_id: v('kk-current') || null,
+    paid_monthly: parseFloat((v('kk-paid') || '').replace(',', '.')) || null }));
+  wire('alert-form', 'alert-msg', () => ({
+    email: v('alert-email'), plz: v('alert-plz'), jahrgang: v('alert-year'), franchise: v('alert-franchise') }));
 })();
 
 function insurerIdFromName(name) {

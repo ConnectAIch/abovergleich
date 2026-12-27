@@ -707,6 +707,15 @@
   .saison li { margin-bottom: 8px; }
   .saison p { margin: 0 0 12px; }
   .saison a { color: var(--accent-dark); font-weight: 600; }
+  .alert-form { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; margin: 0 0 4px; align-items: end; }
+  .alert-form label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  .alert-form input, .alert-form select { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid var(--border2); border-radius: 10px; background: var(--surface); color: var(--text); font: 15px 'Inter', sans-serif; }
+  .alert-form button { grid-column: 1 / -1; justify-self: start; background: var(--accent); color: var(--text); border: none; border-radius: 10px; padding: 12px 20px; font: 700 15px 'Inter', sans-serif; cursor: pointer; }
+  .alert-form button:disabled { opacity: .6; }
+  .alert-msg { font-size: 14px; font-weight: 600; color: var(--green); min-height: 1em; margin: 6px 0 0; }
+  .alert-msg.err { color: var(--red); }
+  .saison .alert-fine { font-size: 12px; color: var(--muted); margin: 6px 0 14px; }
+  @media (max-width: 640px) { .alert-form { grid-template-columns: 1fr 1fr 1fr; } .alert-form .voll { grid-column: 1 / -1; } .alert-form button { width: 100%; } }
   .saison-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
   .kk-saison { font-size: 14px; line-height: 1.6; color: var(--text2); background: var(--surface); border: 1px solid var(--border2); border-radius: 10px; padding: 12px 14px; margin: 0 0 16px; }
 </style>
@@ -760,16 +769,21 @@
     <p class="hero-sub vor-box">Same cover, lower price. By law, basic health insurance is identical with every insurer. Compare now in 60 seconds.</p>
     <p class="hero-kd" data-nur="wechsel">Already decided? <a href="/en/cancel-health-insurance/#vorlage">Create your cancellation in 2 minutes &rarr;</a></p>
 
-    <div class="saison" data-nur="spaet">
-      <div class="saison-titel">Missed the deadline? You still have options.</div>
-      <ul><li><strong>Change your model, at any time:</strong> if you are on the standard model, you can move to the family doctor, HMO or Telmed model with your insurer right away. That usually saves around 10%.</li><li><strong>Switch insurer on 1 July:</strong> only on the standard model with a 300 deductible. Your cancellation must reach the insurer by 31 March.</li></ul>
-      <p>You cannot do both: once you change model, you can only switch insurer again at the end of the year.</p>
-      <div class="saison-links"><a href="/en/cancel-health-insurance/#kd-closed">Remind me in autumn &rarr;</a></div>
-    </div>
-    <div class="saison" data-nur="zwischen">
-      <div class="saison-titel">You can switch insurer again in autumn.</div>
-      <p>The new premiums come out at the end of September, and we then send you your comparison. You can move from the standard model to family doctor, HMO or Telmed with your insurer at any time.</p>
-      <div class="saison-links"><a href="/en/cancel-health-insurance/#kd-closed">Remind me in autumn &rarr;</a><a href="https://handyabo.com/en/">Compare mobile plans</a><a href="https://handyabo.com/en/internet/">Compare internet</a><a href="/en/household-insurance/">Check household insurance</a></div>
+    <div class="saison" id="alert" data-nur="spaet zwischen">
+      <div class="saison-titel"><span data-nur="spaet">Missed the switch? We’ll let you know.</span><span data-nur="zwischen">You can switch insurer again in autumn.</span></div>
+      <p>The new premiums come out at the end of September. We then send you the best alternative for you, in good time before 30 November.</p>
+      <form class="alert-form" id="alert-form" novalidate>
+        <div class="voll"><label for="alert-email">Email</label><input type="email" id="alert-email" autocomplete="email" placeholder="you@example.ch"></div>
+        <div><label for="alert-plz">Postcode</label><input id="alert-plz" autocomplete="postal-code" inputmode="numeric" maxlength="4"></div>
+        <div><label for="alert-year">Birth year</label><input id="alert-year" inputmode="numeric" maxlength="4" placeholder="1985"></div>
+        <div><label for="alert-franchise">Deductible</label><select id="alert-franchise"><option value="300">300</option><option value="500">500</option><option value="1000">1’000</option><option value="1500">1’500</option><option value="2000">2’000</option><option value="2500" selected>2’500</option></select></div>
+        <button type="submit">Set reminder</button>
+      </form>
+      <div class="alert-msg" id="alert-msg" role="status"></div>
+      <p class="alert-fine">Free, one email a year, unsubscribe any time. You first get an email to confirm. <a href="/en/privacy/#wecker">Privacy</a></p>
+      <p><strong>Save already now:</strong> if you are on the standard model, you can move to the family doctor, HMO or Telmed model with your insurer at any time. That usually saves around 10%.</p>
+      <div class="saison-links"><a href="/en/cancel-health-insurance/#vorlage">Write your cancellation for 1 January already &rarr;</a></div>
+      <div class="saison-links" data-nur="zwischen"><a href="https://handyabo.com/en/">Compare mobile plans</a><a href="https://handyabo.com/en/internet/">Compare internet</a><a href="/en/household-insurance/">Check household insurance</a></div>
     </div>
 
     <div class="kk-calculator" id="kk-calc" style="text-align:left;">
@@ -953,7 +967,7 @@
     </div>
 
 
-    <div style="font-size:12px;color:var(--muted);text-align:center;">Source: FOPH · adults, deductible 300, with accident cover · <a href="/en/health-insurance-premiums-2027/" style="color:var(--accent-dark);">Full analysis 2027</a> · <a href="/en/health-insurance-rating/" style="color:var(--accent-dark);">Price Consistency Rating</a> · <a href="/en/insurers/" style="color:var(--accent-dark);">All insurers</a> · <a href="/en/cancel-health-insurance/" style="color:var(--accent-dark);">Cancel by 30 November 2026</a></div>
+    <div style="font-size:12px;color:var(--muted);text-align:center;">Source: FOPH · adults, deductible 300, with accident cover · <a href="/en/health-insurance-premiums-2027/" style="color:var(--accent-dark);">Full analysis 2027</a> · <a href="/en/health-insurance-rating/" style="color:var(--accent-dark);">Price Consistency Rating</a> · <a href="/en/insurers/" style="color:var(--accent-dark);">All insurers</a> · <a href="/en/cancel-health-insurance/" style="color:var(--accent-dark);">Cancel by 30 November 2027</a></div>
   </div>
 </section>
 <!-- INSIGHTS:END -->
@@ -1139,7 +1153,7 @@
 </footer>
 
 <script src="/js/combobox.js?v=f97997fe"></script>
-<script src="/js/rechner.js?v=fd575fb2" data-rating="/rating-daten.json?v=acb2c0f9"></script>
+<script src="/js/rechner.js?v=a4c5f91c" data-rating="/rating-daten.json?v=acb2c0f9"></script>
 <script>
 // i-Symbole: Hover am Rechner, Tippen auf dem Handy. Ein Klick darf nicht das
 // Feld dahinter öffnen (die Symbole sitzen in <label>), und der Text wird so

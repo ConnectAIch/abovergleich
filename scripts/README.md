@@ -106,3 +106,12 @@ scripts/
 ## Insurer-ID Mapping
 
 Die BAG verwendet numerische IDs. Das Mapping ist im Script unter `INSURER_NAMES` gepflegt. Bei neuen Kassen oder Fusionen muss das Mapping aktualisiert werden.
+
+### 6. Kündigungsbrief: eigenes Jahr
+
+`KD_YEAR` in `build_kk_pages.py` ist das Jahr, auf das gewechselt wird. Nach dem
+30. November springt es beim nächsten Lauf aufs Folgejahr: Der Brief ist dann schon
+für den nächsten Wechsel offen, die Prämien kommen erst Ende September (`KD_FRUEH`).
+Also **jeden Dezember einmal `build_kk_pages.py` laufen lassen**, sonst zeigt die Seite
+nur «Die Frist ist vorbei». `kuendigung-pdf` liest das Jahr aus der Frist des Briefs und
+fragt bei frühen Briefen erst ab 1. Oktober nach der Anmeldung bei der neuen Kasse.
