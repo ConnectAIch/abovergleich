@@ -491,4 +491,7 @@ a.kasse-link:hover { color: var(--accent-dark); }
   .insights-section table th, .insights-section table td {
     padding-left: 5px !important; padding-right: 5px !important; font-size: 13px;
   }
+
+  /* Breite Tabellen in Artikeln und Rechtstexten rollen in sich. */
+  .article > .data-table, .legal-page > table { display: block; overflow-x: auto; }
 }
