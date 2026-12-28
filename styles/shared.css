@@ -4,30 +4,30 @@
   /* Brand Gold */
   --accent: #fed001;
   --accent-hover: #ffe033;
-  --accent-dark: #a68600;
+  --accent-dark: #846900;
   --accent-text: #7a6200;
   --accent-bg: rgba(254,208,1,0.08);
   --accent-bg2: rgba(254,208,1,0.14);
   --badge: #fef9e0;
-  --badge-text: #8a6d00;
+  --badge-text: #725c00;
 
   /* Surfaces */
   --bg: #fafaf9;
   --surface: #ffffff;
-  --surface2: #f5f5f4;
-  --border: rgba(0,0,0,0.06);
-  --border2: rgba(0,0,0,0.12);
+  --surface2: #f0efed;
+  --border: rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.14);
 
   /* Text */
   --text: #1c1917;
   --text2: #292524;
-  --muted: #78716c;
+  --muted: #6b6560;
 
   /* Dark sections */
   --dark: #1c1917;
   --dark2: #141210;
   --dark-text: #f5f5f4;
-  --dark-muted: #a8a29e;
+  --dark-muted: #b5b0ab;
 
   /* Vertical accent colors */
   --blue: #2563eb;
@@ -36,7 +36,7 @@
   --teal-bg: rgba(13,148,136,0.06);
   --purple: #7c3aed;
   --purple-bg: rgba(124,58,237,0.06);
-  --green: #16a34a;
+  --green: #137838;
   --green-bg: rgba(22,163,74,0.06);
   --red: #dc2626;
   --red-bg: rgba(220,38,38,0.06);
@@ -44,9 +44,9 @@
   --orange-bg: rgba(234,88,12,0.06);
 
   /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
-  --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
-  --shadow-lg: 0 8px 32px rgba(0,0,0,0.08);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
 }
 
 /* ── RESET & BASE ── */
@@ -105,7 +105,7 @@ nav {
 
 /* ── SECTION LABELS ── */
 .section-label {
-  font-size: 11px; font-weight: 600;
+  font-size: 12px; font-weight: 600;
   letter-spacing: .12em; text-transform: uppercase;
   color: var(--accent-dark); margin-bottom: 16px;
   text-align: center;
@@ -465,4 +465,30 @@ a.kasse-link:hover { color: var(--accent-dark); }
   .frist-bar p { font-size: 13px; line-height: 1.4; flex-basis: 100%; }
   .frist-cta { font-size: 13px; padding: 7px 12px; }
   .frist-x { top: 2px; right: 6px; }
+}
+
+/* ── UX-DURCHGANG 28.12.2026 ──
+   Fuss: acht Links liefen auf dem Handy rechts aus dem Bild. */
+.footer-links { flex-wrap: wrap; }
+@media (max-width: 768px) {
+  .footer-links { justify-content: center; gap: 4px 18px; }
+  .footer-links a { padding: 8px 0; font-size: 14px; }
+
+  /* Tabellen: die Vorlagen erzwingen inline 520px Mindestbreite, dadurch lag
+     die letzte Spalte (oft die Praemie) unsichtbar rechts ausserhalb. Passt
+     eine breite Tabelle trotzdem nicht, zeigt der Schatten, dass es weitergeht. */
+  .kk-table-wrap, .insights-section div[style*="overflow-x"] {
+    background:
+      linear-gradient(to right, var(--bg) 30%, transparent) left / 32px 100% no-repeat local,
+      linear-gradient(to left, var(--bg) 30%, transparent) right / 32px 100% no-repeat local,
+      linear-gradient(to right, rgba(0,0,0,.16), transparent) left / 12px 100% no-repeat scroll,
+      linear-gradient(to left, rgba(0,0,0,.16), transparent) right / 12px 100% no-repeat scroll;
+  }
+  .kk-table-wrap .kk-table { min-width: 0; }
+  .kk-table-wrap .kk-table th, .kk-table-wrap .kk-table td { padding-left: 6px; padding-right: 6px; }
+  .kk-table-wrap .kk-table th { white-space: normal; letter-spacing: 0; }
+  .kk-table-wrap .kk-table .sub { white-space: normal; overflow-wrap: anywhere; hyphens: auto; }
+  .insights-section table th, .insights-section table td {
+    padding-left: 5px !important; padding-right: 5px !important; font-size: 13px;
+  }
 }
