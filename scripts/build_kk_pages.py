@@ -2296,6 +2296,13 @@ KUENDIGEN_CSS = """
   .kd-compare { display:inline-block; margin-left:6px; color:var(--accent-dark) !important; font-weight:600; font-size:14px; }
   .kd-compare[hidden] { display:none; }
   .kd-lbl-note { text-transform:none; letter-spacing:0; font-weight:400; color:var(--muted); }
+  .kd-direkt { background:var(--surface); border:2px solid var(--accent); border-radius:14px; padding:18px 20px; margin:12px 0 20px; font-size:15px; line-height:1.6; }
+  .kd-direkt[hidden] { display:none; }
+  .kd-direkt-t { display:block; font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:19px; }
+  .kd-direkt p { margin:6px 0 12px; }
+  .kd-direkt .kd-go { display:inline-block; background:var(--accent); color:var(--text); padding:11px 18px; border-radius:10px; text-decoration:none; font-weight:700; }
+  .kd-direkt .kd-direkt-sonst { margin:12px 0 0; font-size:14px; }
+  .kd-direkt-sonst a { color:var(--accent-dark); font-weight:600; }
   .kd-stepper { list-style:none; display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 18px; padding:0; }
   .kd-stepper[hidden] { display:none; }
   .kd-stepper li { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; color:var(--muted); background:var(--surface2); border-radius:999px; padding:7px 14px 7px 8px; }
@@ -2467,6 +2474,7 @@ def kuendigen_page(kv):
 <p class="kk-lead">{lead_frueh if KD_FRUEH else T(f"Bis <strong>{dl}</strong> muss die Kündigung bei deiner Kasse <strong>eingetroffen</strong> sein.",
   f"La résiliation doit être <strong>parvenue</strong> à votre caisse au plus tard le <strong>{dl}</strong>.",
   f"Your cancellation must have <strong>reached</strong> your insurer by <strong>{dl}</strong>.")} <span id="kd-left"></span></p>
+<div id="kd-direkt" class="kd-direkt" hidden></div>
 <ol id="wechsel" class="kd-stepper" hidden></ol>
 
 <div id="erinnern" class="kd-wk"{"" if KD_FRUEH else " hidden"}>

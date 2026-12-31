@@ -77,6 +77,11 @@ bis September, `wechsel` 1. Oktober bis 30. November. Darum müssen die neuen
 Prämien und `DEADLINE_ISO` bis 1. Oktober drin sein, sonst führt der Rechner auf
 eine Kündigungsseite mit alter Frist. Lokal testen: `localhost/?saison=wechsel`.
 
+«Wechseln» im Rechner bleibt das ganze Jahr an, das hängt nie an der Saison
+(Entscheid Matthias, 31.12.2026): Wer neu in der Schweiz ist oder schon gekündigt
+hat, meldet sich ohne Frist an. Die Zielseite zeigt dafür zuoberst die direkte
+Anmeldung bei der gewählten Kasse (`#kd-direkt`), darunter den Kündigungsbrief.
+
 ## Datenquellen
 
 - **opendata.swiss**: https://opendata.swiss/en/dataset/health-insurance-premiums

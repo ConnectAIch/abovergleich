@@ -84,6 +84,12 @@
     nx_portal: { de: 'PDF in {p} hochladen oder per Post schicken, bis {d}.', fr: 'Téléverser le PDF dans {p} ou l’envoyer par la poste, d’ici au {d}.', en: 'Upload the PDF to {p} or send it by post, by {d}.' },
     nx_post: { de: 'PDF ausdrucken und per Post an {n}, spätestens eine Woche vor dem {d}.', fr: 'Imprimer le PDF et l’envoyer par la poste à {n}, au plus tard une semaine avant le {d}.', en: 'Print the PDF and post it to {n}, at least one week before {d}.' },
     nx_neu: { de: 'Bei {n} anmelden', fr: 'S’inscrire chez {n}', en: 'Sign up with {n}' },
+    di_t: { de: 'Zu {n} wechseln', fr: 'Passer à {n}', en: 'Switch to {n}' },
+    di_wer: { de: '<strong>Sofort anmelden</strong> kannst du dich, wenn du neu in der Schweiz bist oder deine bisherige Kasse schon fristgerecht gekündigt hast.',
+              fr: '<strong>Vous pouvez vous inscrire tout de suite</strong> si vous venez d’arriver en Suisse ou si vous avez déjà résilié votre caisse actuelle dans les délais.',
+              en: '<strong>You can sign up right away</strong> if you are new to Switzerland or have already cancelled your current insurer in time.' },
+    di_form: { de: '{n} hat keine Online-Anmeldung, dort forderst du eine Offerte oder das Formular an.', fr: '{n} n’a pas d’inscription en ligne : demandez une offre ou le formulaire.', en: '{n} has no online sign-up: request an offer or the form there.' },
+    di_sonst: { de: 'Noch nicht gekündigt? <a href="#vorlage">Zuerst die Kündigung auf den {d} schreiben &rarr;</a>', fr: 'Pas encore résilié? <a href="#vorlage">Rédiger d’abord la résiliation au {d} &rarr;</a>', en: 'Not cancelled yet? <a href="#vorlage">Write your cancellation for {d} first &rarr;</a>' },
     nx_neu_sub: { de: 'Online, etwa 10 Minuten, ohne Gesundheitsfragen. AHV-Nummer bereithalten, Beginn {d}.', fr: 'En ligne, environ 10 minutes, sans questions de santé. Numéro AVS sous la main, début le {d}.', en: 'Online, about 10 minutes, no health questions. Have your AHV number ready, start {d}.' },
     nx_neu_form: { de: '{n} hat keine Online-Anmeldung: Offerte anfordern oder Beitrittsformular ausfüllen. Beginn {d}.', fr: '{n} n’a pas d’inscription en ligne : demandez une offre ou remplissez le formulaire d’adhésion. Début le {d}.', en: '{n} has no online sign-up: request an offer or fill in the membership form. Start {d}.' },
     nx_find: { de: 'Günstigste Kasse finden', fr: 'Trouver la caisse la moins chère', en: 'Find the cheapest insurer' },
@@ -169,8 +175,11 @@
   // endet erst, wenn die neue sie bestätigt), aber so vergisst man keinen Teil.
   var neu = KASSEN.find(function (k) { return String(k.id) === new URLSearchParams(location.search).get('neu'); });
   if (neu && String(neu.id) === sel.value) neu = null;
+  // Die im Rechner gewählte Kasse. Die direkte Anmeldung gibt es das ganze
+  // Jahr, auch nach der Frist (neu in der Schweiz, schon gekündigt).
+  var ziel = neu;
   // Früh geschrieben: Prämien fürs Wechseljahr gibt es noch nicht, also auch
-  // keine Empfehlung für eine neue Kasse aus den alten Prämien.
+  // keine Empfehlung für eine neue Kasse im Brief-Ablauf.
   if (D.frueh) neu = null;
   // UTM anhängen, auch wenn der Rechner-Link schon ? oder # enthält
   function utm(u) {
@@ -200,6 +209,19 @@
       '<li class="' + (step === 2 ? 'on' : '') + '"><b>2</b>' + t('st_2', { n: esc(neu.name) }) + '</li>';
     w.hidden = false;
     $('kd-compare').hidden = true;
+  }
+
+  function direkt() {
+    var box = $('kd-direkt');
+    if (!ziel || !ziel.url) return;
+    var n = esc(ziel.name);
+    box.innerHTML = '<strong class="kd-direkt-t">' + t('di_t', { n: n }) + '</strong><p>' + t('di_wer') +
+      (ziel.online === false ? ' ' + t('di_form', { n: n }) : '') + '</p>' +
+      '<a class="kd-go" id="kd-direkt-go" href="' + esc(utm(ziel.url)) + '" target="_blank" rel="noopener sponsored">' + t('nx_neu', { n: n }) + ' &rarr;</a>' +
+      ($('kd-tool').hidden ? '' : '<p class="kd-direkt-sonst">' + t('di_sonst', { d: esc(D.end) }) + '</p>');
+    box.hidden = false;
+    $('kd-direkt-go').addEventListener('click', function () { track('anmeldung_klick', ziel); });
+    if (location.hash === '#wechsel') box.scrollIntoView({ block: 'center' });
   }
 
   var days = Math.floor((DEADLINE - new Date()) / 86400000);
@@ -553,10 +575,10 @@
   $('kd-birth').addEventListener('blur', function () { this.value = fmtBirth(this.value, false); render(); });
 
   // Statistik ohne Namen, Adresse oder E-Mail (Datenschutz 3.3)
-  function track(event) {
+  function track(event, k) {
     var L = letter();
     var body = {
-      event: event, quelle: 'editor', kasse_alt: L.kasse ? L.kasse.id : null, kasse_neu: neu ? neu.id : null,
+      event: event, quelle: 'editor', kasse_alt: L.kasse ? L.kasse.id : null, kasse_neu: (k || neu || {}).id || null,
       plz: plzOf(), jahrgang: jahrgangOf(),
       kanal: L.kasse ? (L.kasse.mail ? 'mail' : L.kasse.portal ? 'portal' : 'post') : null,
     };
@@ -679,4 +701,5 @@
     $(id).addEventListener('change', render);
   });
   render();
+  direkt();
 })();

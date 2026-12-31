@@ -13,8 +13,9 @@ const ROUTE = {
   blog26:    { de: '/blog/krankenkasse-mit-26/', fr: '/fr/guide/caisse-maladie-a-26-ans/', en: '/en/guide/health-insurance-at-26/' },
 };
 const route = key => ROUTE[key][LANG];
-// 'spaet', 'zwischen' oder 'wechsel', siehe Kopf der Startseite. Nur in der
-// Wechselsaison führt der Rechner zur Kündigung.
+// 'spaet', 'zwischen' oder 'wechsel', siehe Kopf der Startseite. Steuert nur
+// die Texte zur Frist. «Wechseln» bleibt das ganze Jahr an: wer neu in der
+// Schweiz ist oder schon gekündigt hat, meldet sich ohne Frist an.
 const SAISON = document.documentElement.dataset.saison || 'wechsel';
 
 // Die Rating-Daten trägt das <script>-Tag mit (data-rating), damit
@@ -157,12 +158,12 @@ const T = {
     fr: '<strong>CHF {amount} par mois</strong> de moins avec {tariff} auprès de votre caisse. Vous pouvez quitter le modèle standard à tout moment.',
     en: '<strong>CHF {amount} a month</strong> less with {tariff} at your insurer. You can move out of the standard model at any time.' },
   offIfStandard: { de: 'Falls du im Standardmodell bist: ', fr: 'Si vous êtes dans le modèle standard : ', en: 'If you are on the standard model: ' },
-  offInsurer: { de: '{insurer} wäre CHF {amount} pro Jahr günstiger. Dorthin wechseln kannst du auf den 1. Januar. <a href="#wecker-cta">Wecker stellen &rarr;</a>',
-    fr: '{insurer} coûterait CHF {amount} de moins par an. Vous pouvez y passer au 1er janvier. <a href="#wecker-cta">Activer le rappel &rarr;</a>',
-    en: '{insurer} would be CHF {amount} a year cheaper. You can switch there on 1 January. <a href="#wecker-cta">Set a reminder &rarr;</a>' },
-  offInsurerJuly: { de: '{insurer} wäre CHF {amount} pro Jahr günstiger. Mit Standardmodell und Franchise 300 kannst du ausnahmsweise schon auf den 1. Juli wechseln, mit Kündigung bis 31. März und nur ohne Modellwechsel.',
-    fr: '{insurer} coûterait CHF {amount} de moins par an. Avec le modèle standard et la franchise 300, vous pouvez exceptionnellement changer dès le 1er juillet, avec résiliation d’ici au 31 mars et sans changer de modèle entre-temps.',
-    en: '{insurer} would be CHF {amount} a year cheaper. On the standard model with a 300 deductible you can, as an exception, switch on 1 July, cancelling by 31 March and without changing model first.' },
+  offInsurer: { de: '{insurer} wäre CHF {amount} pro Jahr günstiger. Der ordentliche Wechsel geht auf den 1. Januar. <a href="{href}">Wechseln &rarr;</a> <a href="#wecker-cta">Wecker stellen &rarr;</a>',
+    fr: '{insurer} coûterait CHF {amount} de moins par an. Le changement ordinaire se fait au 1er janvier. <a href="{href}">Changer &rarr;</a> <a href="#wecker-cta">Activer le rappel &rarr;</a>',
+    en: '{insurer} would be CHF {amount} a year cheaper. The regular switch is on 1 January. <a href="{href}">Switch &rarr;</a> <a href="#wecker-cta">Set a reminder &rarr;</a>' },
+  offInsurerJuly: { de: '{insurer} wäre CHF {amount} pro Jahr günstiger. Mit Standardmodell und Franchise 300 kannst du ausnahmsweise schon auf den 1. Juli wechseln, mit Kündigung bis 31. März und nur ohne Modellwechsel. <a href="{href}">Wechseln &rarr;</a>',
+    fr: '{insurer} coûterait CHF {amount} de moins par an. Avec le modèle standard et la franchise 300, vous pouvez exceptionnellement changer dès le 1er juillet, avec résiliation d’ici au 31 mars et sans changer de modèle entre-temps. <a href="{href}">Changer &rarr;</a>',
+    en: '{insurer} would be CHF {amount} a year cheaper. On the standard model with a 300 deductible you can, as an exception, switch on 1 July, cancelling by 31 March and without changing model first. <a href="{href}">Switch &rarr;</a>' },
   pickerNarrowed: { de: 'Passt zu {n} Tarifen. Welcher steht auf deiner Police?', fr: 'Correspond à {n} tarifs. Lequel figure sur votre police?',
     en: 'Matches {n} tariffs. Which one is on your policy?' },
   pickerAll: { de: 'Anderes Modell? Tarif wählen', fr: 'Autre modèle? Choisir le tarif', en: 'Different model? Choose your tariff' },
@@ -772,6 +773,7 @@ async function checkKK() {
       const picked = !ownGuessed && ownChoices.length === 1 && paid ? t('fromBill') : '';
       const hint = matchOther || (!ownGuessed ? '' : t('assumeStandard'));
       const noMatch = matchNone ? matchNote : '';
+      const bestHref = `${route('kuendigen')}?kasse=${currentId}&neu=${best.insurer_id}#wechsel`;
       const offSeason = () => {
         const parts = [];
         const std = ownPick.model_type === 'standard';
@@ -781,15 +783,14 @@ async function checkKK() {
         }
         if (best.insurer_id !== currentId) {
           const july = SAISON === 'spaet' && std && Number(data.franchise) === 300 && ageKey(data.age_class) !== 'KIN';
-          parts.push(t(july ? 'offInsurerJuly' : 'offInsurer', { insurer: best.insurer_name, amount: fmt0(saveAll) }));
+          parts.push(t(july ? 'offInsurerJuly' : 'offInsurer', { insurer: best.insurer_name, amount: fmt0(saveAll), href: bestHref }));
         }
         return parts.join('<br>') || t('alreadyCheapest');
       };
       const save = saveAll < 12
         ? t('alreadyCheapest')
         : SAISON !== 'wechsel' ? offSeason()
-        : t(ownGuessed ? 'saveGuessed' : 'saveKnown', { amount: fmt0(saveAll), insurer: best.insurer_name,
-            href: `${route('kuendigen')}?kasse=${currentId}&neu=${best.insurer_id}#wechsel` });
+        : t(ownGuessed ? 'saveGuessed' : 'saveKnown', { amount: fmt0(saveAll), insurer: best.insurer_name, href: bestHref });
       const tariffs = ownChoices.map((p, i) => `<div class="kk-own-tariff${p === ownPick ? ' selected' : ''}" data-i="${i}">
           <span>${tariffLabel(p)}</span><span>CHF ${fmt(p.premium)}</span></div>`).join('');
       const narrowed = ownChoices.length < ownOffers.length;
@@ -871,10 +872,10 @@ async function checkKK() {
     function renderRow(p, rank, opts = {}) {
       const isOwn = currentId && p.insurer_id === currentId;
       // Andere Kasse: «Wechseln» führt in den Ablauf auf der Kündigungsseite
-      // (erst bei der neuen Kasse anmelden, dann die alte kündigen). Eigene
+      // (direkt anmelden oder zuerst kündigen), das ganze Jahr. Eigene
       // Kasse, anderes Modell: das ändert man bei der Kasse selbst, ohne Kündigung.
       let cta = '', flow = null;
-      if (!isOwn && SAISON === 'wechsel') {
+      if (!isOwn) {
         const q = new URLSearchParams();
         if (currentId) q.set('kasse', currentId);
         q.set('neu', p.insurer_id);
