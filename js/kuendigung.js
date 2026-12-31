@@ -89,7 +89,7 @@
               fr: '<strong>Vous pouvez vous inscrire tout de suite</strong> si vous venez d’arriver en Suisse ou si vous avez déjà résilié votre caisse actuelle dans les délais.',
               en: '<strong>You can sign up right away</strong> if you are new to Switzerland or have already cancelled your current insurer in time.' },
     di_form: { de: '{n} hat keine Online-Anmeldung, dort forderst du eine Offerte oder das Formular an.', fr: '{n} n’a pas d’inscription en ligne : demandez une offre ou le formulaire.', en: '{n} has no online sign-up: request an offer or the form there.' },
-    di_sonst: { de: 'Noch nicht gekündigt? <a href="#vorlage">Zuerst die Kündigung auf den {d} schreiben &rarr;</a>', fr: 'Pas encore résilié? <a href="#vorlage">Rédiger d’abord la résiliation au {d} &rarr;</a>', en: 'Not cancelled yet? <a href="#vorlage">Write your cancellation for {d} first &rarr;</a>' },
+    di_sonst: { de: 'Noch nicht gekündigt? <a href="#vorlage">Zuerst die Kündigung schreiben &rarr;</a> Sie muss bis <strong>{d}</strong> bei deiner Kasse sein.', fr: 'Pas encore résilié? <a href="#vorlage">Rédiger d’abord la résiliation &rarr;</a> Elle doit parvenir à votre caisse au plus tard le <strong>{d}</strong>.', en: 'Not cancelled yet? <a href="#vorlage">Write your cancellation first &rarr;</a> It must reach your insurer by <strong>{d}</strong>.' },
     nx_neu_sub: { de: 'Online, etwa 10 Minuten, ohne Gesundheitsfragen. AHV-Nummer bereithalten, Beginn {d}.', fr: 'En ligne, environ 10 minutes, sans questions de santé. Numéro AVS sous la main, début le {d}.', en: 'Online, about 10 minutes, no health questions. Have your AHV number ready, start {d}.' },
     nx_neu_form: { de: '{n} hat keine Online-Anmeldung: Offerte anfordern oder Beitrittsformular ausfüllen. Beginn {d}.', fr: '{n} n’a pas d’inscription en ligne : demandez une offre ou remplissez le formulaire d’adhésion. Début le {d}.', en: '{n} has no online sign-up: request an offer or fill in the membership form. Start {d}.' },
     nx_find: { de: 'Günstigste Kasse finden', fr: 'Trouver la caisse la moins chère', en: 'Find the cheapest insurer' },
@@ -218,7 +218,7 @@
     box.innerHTML = '<strong class="kd-direkt-t">' + t('di_t', { n: n }) + '</strong><p>' + t('di_wer') +
       (ziel.online === false ? ' ' + t('di_form', { n: n }) : '') + '</p>' +
       '<a class="kd-go" id="kd-direkt-go" href="' + esc(utm(ziel.url)) + '" target="_blank" rel="noopener sponsored">' + t('nx_neu', { n: n }) + ' &rarr;</a>' +
-      ($('kd-tool').hidden ? '' : '<p class="kd-direkt-sonst">' + t('di_sonst', { d: esc(D.end) }) + '</p>');
+      ($('kd-tool').hidden ? '' : '<p class="kd-direkt-sonst">' + t('di_sonst', { d: esc(D.deadline_text) }) + '</p>');
     box.hidden = false;
     $('kd-direkt-go').addEventListener('click', function () { track('anmeldung_klick', ziel); });
     if (location.hash === '#wechsel') box.scrollIntoView({ block: 'center' });

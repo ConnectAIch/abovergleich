@@ -597,11 +597,11 @@ def frist_box(kasse=None):
     die kanonische URL ohne ?kasse=, damit der Ankertext dort ankommt."""
     who = L(f"bei {e(kasse)}", f"à {e(kasse)}", f"{e(kasse)}") if kasse else L("bei der Kasse", "à la caisse", "the insurer")
     k = i18n.url("kuendigen")
-    return L(f'<p class="kk-frist"><strong>Wechsel auf den 1. Januar {KD_YEAR}:</strong> Die Kündigung muss bis {deadline()} {who} eingetroffen sein. '
+    return L(f'<p class="kk-frist"><strong>Kündigen bis {deadline()}:</strong> Bis dann muss der Brief {who} eingetroffen sein. '
              f'<a href="{k}">Krankenkasse kündigen mit Vorlage &rarr;</a></p>',
-             f'<p class="kk-frist"><strong>Changer au 1er janvier {KD_YEAR} :</strong> la résiliation doit parvenir {who} au plus tard le {deadline()}. '
+             f'<p class="kk-frist"><strong>Résilier d’ici au {deadline()} :</strong> la lettre doit être parvenue {who} à cette date. '
              f'<a href="{k}">Résilier sa caisse-maladie avec modèle &rarr;</a></p>',
-             f'<p class="kk-frist"><strong>Switching on 1 January {KD_YEAR}:</strong> your cancellation must reach {who} by {deadline()}. '
+             f'<p class="kk-frist"><strong>Cancel by {deadline()}:</strong> your letter must have reached {who} by then. '
              f'<a href="{k}">Cancel health insurance with a template &rarr;</a></p>')
 
 
@@ -2441,11 +2441,11 @@ def kuendigen_page(kv):
     ]
     if KD_FRUEH:
         qa.insert(1, (L("Kann ich schon jetzt kündigen?", "Puis-je déjà résilier maintenant ?", "Can I cancel already?"),
-            L(f"Ja. Du kannst die Kündigung auf den 31. Dezember {KD_YEAR - 1} jederzeit vorher schicken. Die Prämien {KD_YEAR} kommen Ende September {KD_YEAR - 1}, "
+            L(f"Ja. Du kannst die Kündigung jederzeit vor dem {dl} schicken. Die Prämien {KD_YEAR} kommen Ende September {KD_YEAR - 1}, "
               "dann wählst du die neue Kasse. Meldest du dich bei keiner neuen an, bleibst du bei deiner jetzigen versichert.",
-              f"Oui. Vous pouvez envoyer la résiliation pour le 31 décembre {KD_YEAR - 1} à tout moment avant le délai. Les primes {KD_YEAR} sont publiées fin septembre {KD_YEAR - 1}, "
+              f"Oui. Vous pouvez envoyer la résiliation à tout moment avant le {dl}. Les primes {KD_YEAR} sont publiées fin septembre {KD_YEAR - 1}, "
               "vous choisissez alors la nouvelle caisse. Si vous ne vous inscrivez nulle part, vous restez assuré auprès de votre caisse actuelle.",
-              f"Yes. You can send your cancellation for 31 December {KD_YEAR - 1} at any time before the deadline. The {KD_YEAR} premiums come out at the end of September {KD_YEAR - 1}, "
+              f"Yes. You can send your cancellation at any time before {dl}. The {KD_YEAR} premiums come out at the end of September {KD_YEAR - 1}, "
               "and you then choose your new insurer. If you don’t sign up with a new one, you stay insured with your current one.")))
     crumb_name = L("Krankenkasse kündigen", "Résilier sa caisse-maladie", "Cancel health insurance")
     crumbs = [home_crumb(), (crumb_name, path)]
@@ -2459,9 +2459,9 @@ def kuendigen_page(kv):
         f"<strong>Den Brief kannst du auch jetzt schon schreiben.</strong> Die Prämien {KD_YEAR} kommen Ende September {KD_YEAR - 1}, dann wählst du die neue Kasse. Findest du keine bessere, bleibst du einfach bei deiner jetzigen versichert.",
         f"<strong>Vous pouvez aussi rédiger la lettre dès maintenant.</strong> Les primes {KD_YEAR} sont publiées fin septembre {KD_YEAR - 1}, vous choisissez alors la nouvelle caisse. Si vous n’en trouvez pas de meilleure, vous restez simplement assuré auprès de l’actuelle.",
         f"<strong>You can also write the letter now.</strong> The {KD_YEAR} premiums come out at the end of September {KD_YEAR - 1}, and you then choose your new insurer. If you don’t find a better one, you simply stay insured with your current one.") + "</p>\n"
-    lead_frueh = T(f"Der Wechsel auf {KD_YEAR - 1} ist vorbei. Der nächste geht auf den 1. Januar {KD_YEAR}, die Kündigung muss bis <strong>{dl}</strong> bei deiner Kasse <strong>eingetroffen</strong> sein.",
-                   f"Le changement pour {KD_YEAR - 1} n’est plus possible. Le prochain se fait au 1er janvier {KD_YEAR}, la résiliation doit être <strong>parvenue</strong> à votre caisse au plus tard le <strong>{dl}</strong>.",
-                   f"Switching for {KD_YEAR - 1} is over. The next switch is on 1 January {KD_YEAR}, and your cancellation must have <strong>reached</strong> your insurer by <strong>{dl}</strong>.")
+    lead_frueh = T(f"Bis <strong>{dl}</strong> muss die Kündigung bei deiner Kasse <strong>eingetroffen</strong> sein. Die neue Kasse gilt dann ab 1. Januar {KD_YEAR}.",
+                   f"La résiliation doit être <strong>parvenue</strong> à votre caisse au plus tard le <strong>{dl}</strong>. La nouvelle caisse vous assure alors dès le 1er janvier {KD_YEAR}.",
+                   f"Your cancellation must have <strong>reached</strong> your insurer by <strong>{dl}</strong>. Your new insurer then covers you from 1 January {KD_YEAR}.")
     wk_lbl = (T(f"Ende September {KD_YEAR - 1} die besten Kassen für mich ins Postfach (1 Mail im Jahr)", f"Fin septembre {KD_YEAR - 1}, recevoir les meilleures caisses pour moi par e-mail (1 e-mail par an)", f"At the end of September {KD_YEAR - 1}, send me the best insurers for me by email (1 email a year)") if KD_FRUEH
               else T("Nächstes Jahr die besten Kassen für mich ins Postfach (1 Mail im Jahr)", "L’an prochain, recevoir les meilleures caisses pour moi par e-mail (1 e-mail par an)", "Next year, send me the best insurers for me by email (1 email a year)"))
     s2_frueh = T(f"<strong>Ende September {KD_YEAR - 1} vergleichen und bei der neuen Kasse anmelden</strong>, für den 1. Januar {KD_YEAR}. Online in etwa 10 Minuten, ohne Gesundheitsfragen. Sie muss dich nehmen.",
@@ -2470,7 +2470,7 @@ def kuendigen_page(kv):
     more_lbl = T("Weitere Angaben", "Autres indications", "More details")
     body = f"""{crumbs_html(crumbs)}
 <h1>{T(f"Krankenkasse kündigen mit Vorlage: Frist {dl}", f"Résilier sa caisse-maladie avec modèle de lettre : délai au {dl}", f"Cancel your health insurance with a template: deadline {dl}")}</h1>
-<div class="article-meta">{T(f"Grundversicherung auf den 1. Januar {KD_YEAR} wechseln · Brief in 2 Minuten", f"Changer d’assurance de base au 1er janvier {KD_YEAR} · lettre en 2 minutes", f"Switch basic insurance on 1 January {KD_YEAR} · letter in 2 minutes")}</div>
+<div class="article-meta">{T(f"Grundversicherung kündigen bis {dl} · Brief in 2 Minuten", f"Résilier l’assurance de base d’ici au {dl} · lettre en 2 minutes", f"Cancel basic insurance by {dl} · letter in 2 minutes")}</div>
 <p class="kk-lead">{lead_frueh if KD_FRUEH else T(f"Bis <strong>{dl}</strong> muss die Kündigung bei deiner Kasse <strong>eingetroffen</strong> sein.",
   f"La résiliation doit être <strong>parvenue</strong> à votre caisse au plus tard le <strong>{dl}</strong>.",
   f"Your cancellation must have <strong>reached</strong> your insurer by <strong>{dl}</strong>.")} <span id="kd-left"></span></p>
@@ -2490,9 +2490,9 @@ def kuendigen_page(kv):
     <div class="kd-terms">{T(f'Du bekommst zuerst eine Mail zum Bestätigen. <a href="{i18n.url("datenschutz")}#wecker" target="_blank">Datenschutz</a>', f'Vous recevez d’abord un e-mail de confirmation. <a href="{i18n.url("datenschutz")}#wecker" target="_blank">Protection des données</a>', f'You first get an email to confirm. <a href="{i18n.url("datenschutz")}#wecker" target="_blank">Privacy</a>')}</div></div>
 
 <h2 id="vorlage">{T("Kündigungsbrief erstellen", "Créer la lettre de résiliation", "Create your cancellation letter")}</h2>
-<div id="kd-closed" class="kd-closed" hidden>{T(f"<strong>Die Frist für den 1. Januar {KD_YEAR} ist vorbei.</strong> Die Kündigung musste bis {dl} bei der Kasse sein. Der nächste Wechsel ist auf den 1. Januar {KD_YEAR + 1} möglich, mit Kündigung bis 30. November {KD_YEAR}.",
-  f"<strong>Le délai pour le 1er janvier {KD_YEAR} est passé.</strong> La résiliation devait parvenir à la caisse au plus tard le {dl}. Le prochain changement est possible au 1er janvier {KD_YEAR + 1}, avec résiliation d’ici au 30 novembre {KD_YEAR}.",
-  f"<strong>The deadline for 1 January {KD_YEAR} has passed.</strong> Your cancellation had to reach the insurer by {dl}. The next switch is possible on 1 January {KD_YEAR + 1}, cancelling by 30 November {KD_YEAR}.")}</div>
+<div id="kd-closed" class="kd-closed" hidden>{T(f"<strong>Die Frist vom {dl} ist vorbei.</strong> Die nächste Kündigung muss bis 30. November {KD_YEAR} bei der Kasse sein. Die neue Kasse gilt dann ab 1. Januar {KD_YEAR + 1}.",
+  f"<strong>Le délai du {dl} est passé.</strong> La prochaine résiliation doit parvenir à la caisse au plus tard le 30 novembre {KD_YEAR}. La nouvelle caisse vous assure alors dès le 1er janvier {KD_YEAR + 1}.",
+  f"<strong>The deadline of {dl} has passed.</strong> Your next cancellation must reach the insurer by 30 November {KD_YEAR}. Your new insurer then covers you from 1 January {KD_YEAR + 1}.")}</div>
 <div id="kd-tool">
 {frueh}<p class="kd-intro">{T("Ausfüllen, unterschreiben, fertig. Das PDF kommt per Mail, abschicken an die Kasse tust du selbst.",
   "Remplir, signer, terminé. Le PDF arrive par e-mail, c’est vous qui l’envoyez à la caisse.",
